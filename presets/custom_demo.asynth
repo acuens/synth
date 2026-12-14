@@ -1,0 +1,54 @@
+# Aurora: a score of its own, written to show the format. Every line can change.
+#
+# E minor, 8 bars at 112 BPM (a bar is 2.143 s), the wide octave-doubled polysynth voice.
+# Em9 | Cmaj7(#11) | G6/9 | D/F# - F#m7 | Em9 | Am11 | Cmaj9 | B7sus4 - B7
+#
+#   acuens-synth render presets/custom_demo.asynth -o aurora.wav            (with its own cues)
+#   acuens-synth render presets/custom_demo.asynth -o aurora_bgm.wav --ui none
+#   acuens-synth-studio presets/custom_demo.asynth                          (or drop it on the desk)
+
+asynth 1
+title "Aurora (custom demo)"
+bpm 112
+key E minor
+voice poly_horizon
+style tight
+seed 4242
+target_lufs -12.8
+max_tp -1.36
+acts 3 6
+
+#   bass   eight eighth notes          held harmony            glass  chimes
+bar 0 root=E1  arp=59,66,64,62,67,64,59,62 chord=52,59,62,66,67 top=79 chimes=83,86
+bar 1 root=C2  arp=60,67,64,62,66,64,60,62 chord=48,55,59,64,66 top=79 chimes=84,88
+bar 2 root=G1  arp=59,64,62,57,64,62,59,62 chord=47,55,57,62,64 top=74 chimes=81,86
+bar 3 root=F#1 arp=57,62,66,64,62,57,62,64 chord=50,54,57,62,66 top=78 chimes=81,85
+bar 4 root=E1  arp=59,66,64,62,67,64,59,64 chord=52,59,62,66,67 top=83 chimes=86,88
+bar 5 root=A1  arp=57,64,62,60,64,62,57,60 chord=45,52,55,60,62 top=81 chimes=84,86
+bar 6 root=C2  arp=60,67,64,62,67,64,60,62 chord=48,55,59,62,64 top=83 chimes=86,91
+bar 7 root=B1  arp=59,64,63,59,66,63,59,63 chord=47,54,57,63,64 top=78 chimes=83,87
+
+# answers inside a bar, at an eighth-note index (bar * 8 + eighth)
+reply 31 root=F#1 chord=50,54,57,61,64 top=78
+reply 60 root=B1  chord=47,51,54,57,63 top=75
+
+# glancing crystal accents: position in bars, note, level
+accent 3.5 79 0.030
+accent 4.75 83 0.032
+accent 5.5 86 0.035
+accent 6.75 88 0.040
+
+# the hard stop on the last bar line, and its chord
+sting root=E1 chord=64,71,76,79
+
+mix width=1.08 room=1.1
+
+# the UI cues, on the exact sample of their time (seconds)
+cue 2.142857 crown n=12 span=0.5
+cue 2.678571 chime role=logo amp=0.26
+cue 4.285714 click f=1850 amp=0.3
+cue 4.360714 chime role=copy amp=0.25
+cue 6.428571 latch
+cue 9.642857 keys n=8 step=0.267857 amp=0.24
+cue 12.857143 chime f1=880 f2=1318.51 amp=0.24
+cue 15.000000 tick f=2400 amp=0.2

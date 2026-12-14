@@ -1,0 +1,47 @@
+# Obsidian Core: the built-in preset A1 as plain text (acuens-synth score A1).
+#
+# An original score in A minor with a Dorian colour, 10 bars at 120 BPM: a crystalline intro
+# bar, act 1 from bar 1 (the drop on 2.000 s), act 2 from bar 4 (8.000 s, the full kit and the
+# strings), act 3 from bar 8 (16.000 s, the tom roll) and the hard stop on the last bar line
+# (20.000 s) with its sting and hall tail. Edit any line and render it:
+#
+#   acuens-synth render presets/obsidian_core.asynth -o my_version.wav --ui otp
+#
+# docs/SCORE_FORMAT.md describes every statement.
+
+asynth 1
+title "Obsidian Core"
+bpm 120
+length 23.2
+key A dorian
+voice pulse
+style tight
+seed 2085
+target_lufs -12.8
+max_tp -1.36
+acts 4 8
+ui none
+
+bar 0 root=33 arp=57,64,60,59,64,60,57,59 chord=45,52,59,60,64 top=76 chimes=81,84
+bar 1 root=29 arp=57,65,62,60,65,62,57,60 chord=45,53,57,60,64 top=81 chimes=79,81
+bar 2 root=38 arp=57,64,62,60,64,62,57,60 chord=50,53,57,60,64 top=79 chimes=76,79
+bar 3 root=28 arp=56,64,59,57,64,59,56,59 chord=47,52,57,59,64 top=76 chimes=79,83
+bar 4 root=33 arp=57,64,60,59,64,60,57,59 chord=45,52,59,60,64 top=76 chimes=81,84
+bar 5 root=29 arp=57,65,62,60,65,62,57,60 chord=45,53,57,60,64 top=81 chimes=79,81
+bar 6 root=31 arp=55,64,62,59,64,62,55,59 chord=47,55,59,62,64 top=79 chimes=76,79
+bar 7 root=28 arp=56,64,62,59,62,59,56,59 chord=47,52,56,59,62 top=76 chimes=74,83
+bar 8 root=29 arp=57,65,62,60,65,62,57,60 chord=45,53,57,60,64 top=81 chimes=76,84
+bar 9 root=33 arp=57,64,60,59,64,60,59,62 chord=45,52,60,64,67 top=81 chimes=79,88
+reply 29 root=28 chord=47,52,56,59,62 top=80
+reply 60 root=28 chord=47,52,56,59,62 top=80
+reply 68 root=31 chord=47,55,59,62,64 top=79
+reply 76 root=28 chord=47,52,56,59,62 top=80
+accent 4.75 79 0.03
+accent 5.625 76 0.032
+accent 6.75 81 0.034
+accent 7.625 83 0.042
+accent 8.375 84 0.042
+accent 8.75 79 0.04
+accent 9.25 76 0.044
+accent 9.75 83 0.052
+sting root=33 chord=69,76,81,84

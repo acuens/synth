@@ -1,0 +1,23 @@
+# deps.lock - the one dependency of acuens/synth, pinned: an immutable commit, its archive and
+# every file used, by SHA-256. build.sh takes it from ACUENS_UI_DIR, from the checked cache in
+# build/_deps/acuens-ui-<version>, or from the pinned URL (checked before use). Nothing follows
+# a branch; only ./build.sh update-deps <tag> rewrites this file.
+# Format: "key value" lines and "file <sha256> <path>" lines (Bash 3.2 and Python read it).
+repo acuens/ui
+version 1.0.0
+tag v1.0.0
+commit a1ba271fe00fe889698898ac60cf2901be433197
+url https://github.com/acuens/ui/archive/a1ba271fe00fe889698898ac60cf2901be433197.tar.gz
+tarball_sha256 7a555ad1d3547316e357774e80bffab6c6647bd0ee5da731072afbc90e7f50f7
+file 1dff025010e647a6f34b5a6baee1d0af07682a7e066bb72a250f1cec361bd91c LICENSE
+file 52010f2ed5636987286c9ef8ad98f4b2472bce318f05ac66f393567f16d0ef57 include/acuens_ui.h
+file 6af43d127c587f7e2e72a4dca55442bcca6a4aea9f677032b0034b7646f0fc3a src/aui_cmd.c
+file 6051492a6ff6a0677340479e3cb41cec2121e6b1b21b20db9287ee71f7aa0a86 src/aui_cursor.c
+file 3a6f4e1d895e30dc7dc0802836b5e9959f19faf39cae4a307af6d666d1ae3051 src/aui_internal.h
+file f82c4b2dd2b936878515c35ee20adb5cac37e94c89124f83210c661885ff755b src/aui_plat_mac.m
+file cafe239bc27d667c3d55ba732442a3772b1cac7496d7addec9a41455fa6dc4a7 src/aui_plat_win.c
+file 53ff9ec8b47d3d84dfba60f3c7bbfaa0e9295ddba42b5902886dd065e747529c src/aui_plat_x11.c
+file 38be65d929ce4cda59e1c257fcba76364115ab69e223a4851730e753736e4d2a src/aui_rast.c
+file 67458876d5b9349fae8b4c73818da55f8d56050c7b190d115ccf8a4a8876c4a2 src/aui_svg.c
+file b4b583ff986690616ae29f0939abb2c6580ad28da37ab2470bc2eba23fd3850d src/aui_ttf.c
+file 48b148b06b6d5f545b73fe7258521302211def97486296c2dd347adf6983f1b6 src/aui_ui.c

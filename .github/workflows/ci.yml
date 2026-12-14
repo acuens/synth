@@ -1,0 +1,120 @@
+name: CI
+
+# Runs only when started by hand (Actions > CI > Run workflow, or
+# `gh workflow run ci.yml --ref main`). Pushes, pull requests and tags start
+# nothing, so no run uses minutes unasked.
+#
+# Linux: acuens/ui fetched at the commit deps.lock pins and checked file by file,
+# the CLI and the studio, the unit tests (and again under ASan + UBSan), the CLI
+# end to end, the studio's self-test, its concurrency stress test (and again under
+# ASan + UBSan) and snapshots with an independent PNG check, the studio against a
+# fake X11 server, the benchmark and every audit gate. With all_platforms, the same build, tests, benchmark and program audit
+# also run on macOS (Apple silicon) and Windows (gh workflow run ci.yml -f all_platforms=true).
+on:
+  workflow_dispatch:
+    inputs:
+      all_platforms:
+        description: Also build, test and audit on macOS and Windows
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (build, tests, sanitizers, X11, bench, audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          gcc --version | head -n 1
+          python3 --version
+
+      # deps.lock: acuens/ui at a pinned commit, the archive and its 12 files checked by SHA-256
+      # (a clean runner has no build/_deps: this downloads; nothing follows a branch)
+      - name: Fetch and check the pinned dependency
+        run: ./build.sh deps
+
+      - name: Build the CLI and the studio
+        run: ./build.sh build
+
+      - name: Tests (unit, ASan + UBSan, CLI end to end, studio self-test and snapshots, X11 wire protocol)
+        run: ./build.sh test
+
+      - name: Benchmark (shared runners, informative)
+        continue-on-error: true
+        run: ./build.sh bench
+
+      - name: Audit (binaries, source, workflows, privacy)
+        run: ./build.sh audit
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots-linux
+          path: build/test-snapshots
+          if-no-files-found: error
+          retention-days: 1
+
+  other:
+    name: Build and test on ${{ matrix.os }}
+    needs: linux
+    if: ${{ inputs.all_platforms }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner's MSYS2 provides a native MinGW-w64 gcc (UCRT) and objdump.
+      - name: MinGW-w64 gcc (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-gcc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "C:\msys64\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      # deps.lock: acuens/ui at a pinned commit, the archive and its 12 files checked by SHA-256
+      # (a clean runner has no build/_deps: this downloads; nothing follows a branch)
+      - name: Fetch and check the pinned dependency
+        run: ./build.sh deps
+
+      - name: Build the CLI and the studio
+        run: ./build.sh build
+
+      - name: Tests (unit, CLI end to end, studio self-test and snapshots)
+        run: ./build.sh test
+
+      - name: Benchmark (shared runners, informative)
+        continue-on-error: true
+        run: ./build.sh bench
+
+      - name: Audit the programs (size, libraries, hardening, self-tests) and the source
+        run: |
+          ./build.sh audit binaries
+          ./build.sh audit source
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots-${{ matrix.os }}
+          path: build/test-snapshots
+          if-no-files-found: error
+          retention-days: 1
